@@ -1,0 +1,189 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "io.github.dominikest.agentsroom-deck",
+  "Name": "AgentsRoom Deck",
+  "Version": "1.2.0.0",
+  "Author": "dominikest",
+  "Description": "Steuert AgentsRoom vom Stream Deck: Diktat, Freigaben, wartende Agenten, Agent- und Projekt-Tasten, Prompts, Screenshot und Kürzel.",
+  "Category": "AgentsRoom Deck",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "URL": "https://github.com/dominikest/Streamdeck-Agentroom",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.dictate",
+      "Name": "Diktat",
+      "Tooltip": "Diktiert in den fokussierten Agenten (gedrückt halten = sprechen).",
+      "Icon": "imgs/actions/dictate/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/dictate/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.send",
+      "Name": "Senden",
+      "Tooltip": "Schickt den Entwurf des fokussierten Agenten ab (Enter), z. B. nach dem Diktat.",
+      "Icon": "imgs/actions/send/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/send/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.approve",
+      "Name": "Freigabe beantworten",
+      "Tooltip": "Beantwortet die Rechte-Abfrage des am längsten wartenden Agenten (Ja / Immer / Nein).",
+      "Icon": "imgs/actions/approve/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/approve/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.inbox",
+      "Name": "Wartende Agenten",
+      "Tooltip": "Zählt Agenten, die auf dich warten. Drücken springt zum ältesten.",
+      "Icon": "imgs/actions/inbox/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/inbox/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.agent",
+      "Name": "Agent",
+      "Tooltip": "Live-Status eines Agenten. Drücken öffnet ihn, halten diktiert direkt an ihn.",
+      "Icon": "imgs/actions/agent/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/agent/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.project",
+      "Name": "Projekt",
+      "Tooltip": "Zeigt, ob in einem Projekt Agenten arbeiten oder warten. Drücken wechselt dorthin.",
+      "Icon": "imgs/actions/project/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/project/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.prompt",
+      "Name": "Prompt senden",
+      "Tooltip": "Schickt einen gespeicherten Text an einen Agenten (eintippen oder per Webhook).",
+      "Icon": "imgs/actions/prompt/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/prompt/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.screenshot",
+      "Name": "Screenshot an Agent",
+      "Tooltip": "Bildschirmausschnitt aufnehmen und an den fokussierten Agenten hängen.",
+      "Icon": "imgs/actions/screenshot/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/screenshot/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.voice",
+      "Name": "Voice Mode sprechen",
+      "Tooltip": "Push-to-Talk eines offenen Voice-Mode-Panels.",
+      "Icon": "imgs/actions/voice/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/voice/key"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dominikest.agentsroom-deck.hotkey",
+      "Name": "AgentsRoom-Kürzel",
+      "Tooltip": "Beliebiges AgentsRoom-Tastenkürzel: Suche, Open Space, Seitenleiste oder eigenes.",
+      "Icon": "imgs/actions/hotkey/icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/actions/hotkey/key"
+        }
+      ]
+    }
+  ]
+}

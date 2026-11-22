@@ -1,0 +1,121 @@
+:root {
+  --bg: #2d2d2d;
+  --field: #3d3d3d;
+  --field-border: #4a4a4a;
+  --text: #d8d8d8;
+  --dim: #9a9a9a;
+  --accent: #ff9966;
+  --warn-bg: #4a3512;
+  --warn-text: #ffd59a;
+  --ok-bg: #173a27;
+  --ok-text: #a8e6c1;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 9pt;
+}
+
+body {
+  padding: 4px 8px 12px 0;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 94px 1fr;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+label.name {
+  color: var(--dim);
+  text-align: right;
+  line-height: 1.2;
+}
+
+input[type='text'],
+input[type='password'],
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  padding: 4px 6px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid var(--accent);
+}
+
+input.invalid {
+  outline: 1px solid #e05555;
+}
+
+.row-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.row-inline select {
+  flex: 1;
+}
+
+button {
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.note {
+  grid-column: 2;
+  color: var(--dim);
+  line-height: 1.35;
+  margin-top: -2px;
+}
+
+.note code,
+.banner code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0 3px;
+  border-radius: 2px;
+}
+
+.banner {
+  margin: 0 0 8px 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  line-height: 1.35;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.banner.ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
