@@ -2,7 +2,7 @@
 
 // Unit tests of chord parsing.  node tools/test-keys.js
 const assert = require('node:assert/strict');
-const { parseChord, isValidChord } = require('../io.github.dominikest.agentsroom-deck.sdPlugin/bin/lib/keys');
+const { parseChord, isValidChord } = require('../src/lib/keys');
 
 assert.deepEqual(parseChord('Ctrl+Shift+D'), [0x11, 0x10, 0x44]);
 assert.deepEqual(parseChord('CommandOrControl+Alt+Shift+P'), [0x11, 0x12, 0x10, 0x50]);

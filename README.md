@@ -69,7 +69,7 @@ Das Secret liegt im Stream-Deck-Profil dieses Rechners (wie jede Tasten-Einstell
 
 ## Sicherheit – was das Plugin darf und was nicht
 
-- **Tastatur:** Ein einziger Hilfsprozess (`bin/native/win-input.ps1`) drückt Tasten und holt das
+- **Tastatur:** Ein einziger Hilfsprozess (eingebettetes PowerShell-Skript, Quelle `src/native/win-input.ps1`) drückt Tasten und holt das
   AgentsRoom-Fenster nach vorne. Er kennt nur feste Befehle (fokussieren, Tasten drücken/loslassen,
   Text tippen, `agentsroom://`-Link öffnen) und lehnt alles andere ab – auch jede andere URL.
 - **Keine hängenden Tasten:** Gehaltene Tasten werden beim Loslassen, beim Verschwinden der Taste,

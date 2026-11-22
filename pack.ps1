@@ -6,6 +6,9 @@ param([string]$Version)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
+node tools/build.js
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+
 $cli = '@elgato/cli@1.10.5'
 npx -y $cli validate io.github.dominikest.agentsroom-deck.sdPlugin
 if ($LASTEXITCODE -ne 0) { throw 'Validation failed' }

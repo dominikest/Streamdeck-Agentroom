@@ -13,6 +13,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
 
+require('./build'); // always test the bundle that ships
 const PLUGIN = path.join(__dirname, '..', 'io.github.dominikest.agentsroom-deck.sdPlugin', 'bin', 'plugin.js');
 const P = 'io.github.dominikest.agentsroom-deck.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

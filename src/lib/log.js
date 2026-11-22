@@ -1,12 +1,17 @@
 'use strict';
 
-// Small file logger: logs/plugin.log inside the plugin folder, rotated at 1 MB.
+// Small file logger, rotated at 1 MB. It writes to the user's data folder
+// (%LOCALAPPDATA%\AgentsRoomDeck\logs), never into the plugin folder: files
+// of a Marketplace (DRM) build are immutable.
 // Never logs secrets: callers pass already-redacted values.
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
-const LOG_DIR = process.env.AGENTSROOM_DECK_LOG_DIR || path.join(__dirname, '..', '..', 'logs');
+const LOG_DIR =
+  process.env.AGENTSROOM_DECK_LOG_DIR ||
+  path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'AgentsRoomDeck', 'logs');
 const LOG_FILE = path.join(LOG_DIR, 'plugin.log');
 const MAX_BYTES = 1024 * 1024;
 

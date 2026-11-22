@@ -1,17 +1,44 @@
 'use strict';
 
-// Node side of the Windows input helper (bin/native/win-input.ps1).
+// Node side of the Windows input helper (src/native/win-input.ps1).
 // One long-lived PowerShell process, started at plugin launch so the first key
 // press is instant; requests are serialised and answered line by line.
+//
+// The script is embedded in the bundle by tools/build.js: a Marketplace (DRM)
+// build ships encrypted, immutable files, so the plugin never reads or executes
+// a file from its own folder. At every start the script is written fresh to the
+// user's data folder and run from there with -File (Elgato: "generate required
+// files at runtime"). -Command is not an option: with redirected stdin,
+// PowerShell consumes stdin itself and the helper ends after ~2 s.
 
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const readline = require('node:readline');
 const log = require('./log');
 const { parseChord } = require('./keys');
 
 const APP_EXE = 'AgentsRoom';
-const HELPER = path.join(__dirname, '..', 'native', 'win-input.ps1');
+const EMBEDDED_HELPER = null; /*@embed:native/win-input.ps1*/
+
+function helperScript() {
+  // Unbundled (tests from source): read the script next to this file.
+  return EMBEDDED_HELPER !== null ? EMBEDDED_HELPER : fs.readFileSync(path.join(__dirname, '..', 'native', 'win-input.ps1'), 'utf8');
+}
+
+/** Writes the helper script to %LOCALAPPDATA%\AgentsRoomDeck and returns its path. */
+function writeHelperFile() {
+  const base = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  const dir = path.join(base, 'AgentsRoomDeck');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'win-input.ps1');
+  const script = helperScript();
+  // UTF-8 with BOM so Windows PowerShell 5.1 reads non-ASCII text correctly.
+  fs.writeFileSync(file, '﻿' + script, 'utf8');
+  if (fs.readFileSync(file, 'utf8').replace(/^﻿/, '') !== script) throw new Error('Hilfsskript konnte nicht geschrieben werden');
+  return file;
+}
 const REQUEST_TIMEOUT_MS = 5000;
 const DRY_RUN = process.env.AGENTSROOM_DECK_DRYRUN === '1';
 
@@ -35,11 +62,18 @@ class InputHelper {
       return;
     }
     this.ready = new Promise((resolve, reject) => {
-      const proc = spawn(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', HELPER],
-        { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] },
-      );
+      let helperFile;
+      try {
+        helperFile = writeHelperFile();
+      } catch (e) {
+        log.error('cannot write input helper', e);
+        reject(e);
+        return;
+      }
+      const proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', helperFile], {
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
       this.proc = proc;
       let isReady = false;
       const rl = readline.createInterface({ input: proc.stdout });

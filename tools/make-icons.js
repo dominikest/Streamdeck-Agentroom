@@ -6,7 +6,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { ICONS, actionKey } = require('../io.github.dominikest.agentsroom-deck.sdPlugin/bin/lib/render');
+const { ICONS, actionKey } = require('../src/lib/render');
 
 const ROOT = path.join(__dirname, '..', 'io.github.dominikest.agentsroom-deck.sdPlugin', 'imgs');
 

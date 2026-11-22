@@ -13,6 +13,10 @@ $dst = Join-Path $plugins "$uuid.sdPlugin"
 if (-not (Test-Path (Join-Path $src 'manifest.json'))) { throw "Plugin folder not found: $src" }
 if (-not (Test-Path $plugins)) { throw "Stream Deck plugin folder not found: $plugins (is Stream Deck installed?)" }
 
+# Bundle src/ into the plugin folder (bin/plugin.js).
+& node (Join-Path $PSScriptRoot 'tools/build.js')
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+
 if (Test-Path $dst) {
     $item = Get-Item $dst -Force
     if ($item.LinkType -eq 'Junction' -or $item.LinkType -eq 'SymbolicLink') {
