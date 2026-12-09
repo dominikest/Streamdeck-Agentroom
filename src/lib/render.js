@@ -3,6 +3,8 @@
 // Key images as SVG (144x144, the @2x key size), handed to Stream Deck as a
 // base64 data URI so agent names with "#" or "%" can never break the URI.
 
+const { t } = require('./i18n');
+
 const C = {
   bg: 'rgb(28,29,33)',
   fg: 'rgb(236,236,240)',
@@ -49,7 +51,7 @@ function esc(s) {
 
 // Splits a label into at most two lines of ~maxChars, ellipsis on overflow.
 function wrap(text, maxChars = 11) {
-  // An explicit "\n" forces the line break (e.g. "Senden\nin 3 s").
+  // An explicit "\n" forces the line break (e.g. "Send\nin 3 s").
   if (String(text).includes('\n')) {
     return String(text)
       .split('\n')
@@ -131,19 +133,21 @@ function statusKey({ name, status, bg, band, iconName = 'agent', badge = null })
 }
 
 const AGENT_STATUS = {
-  idle: { label: 'bereit', bg: C.greenDark, band: C.green },
-  busy: { label: 'arbeitet', bg: C.blueDark, band: C.blue },
-  starting: { label: 'startet', bg: C.blueDark, band: C.blue },
-  waiting_input: { label: 'WARTET', bg: C.redDark, band: C.red },
-  blocked: { label: 'blockiert', bg: C.amberDark, band: C.amber },
-  rate_limited: { label: 'Limit', bg: C.amberDark, band: C.amber },
-  degraded: { label: 'gestört', bg: C.amberDark, band: C.amber },
-  failed: { label: 'Fehler', bg: C.amberDark, band: C.amber },
-  offline: { label: 'offline', bg: C.bg, band: C.grey },
+  idle: { bg: C.greenDark, band: C.green },
+  busy: { bg: C.blueDark, band: C.blue },
+  starting: { bg: C.blueDark, band: C.blue },
+  waiting_input: { bg: C.redDark, band: C.red },
+  blocked: { bg: C.amberDark, band: C.amber },
+  rate_limited: { bg: C.amberDark, band: C.amber },
+  degraded: { bg: C.amberDark, band: C.amber },
+  failed: { bg: C.amberDark, band: C.amber },
+  offline: { bg: C.bg, band: C.grey },
 };
 
 function agentStatusStyle(status) {
-  return AGENT_STATUS[status] || { label: status ? String(status) : '?', bg: C.bg, band: C.grey };
+  const st = AGENT_STATUS[status];
+  if (!st) return { label: status ? String(status) : '?', bg: C.bg, band: C.grey };
+  return { ...st, label: t('status.' + status) };
 }
 
 module.exports = { C, ICONS, actionKey, counterKey, statusKey, agentStatusStyle, wrap };

@@ -6,6 +6,7 @@
 
 const { BaseAction } = require('./base');
 const { counterKey, C } = require('../lib/render');
+const { t } = require('../lib/i18n');
 
 class InboxAction extends BaseAction {
   get uuid() {
@@ -28,7 +29,7 @@ class InboxAction extends BaseAction {
       const starting = snap.error && snap.error.code === 'starting';
       return this.setImage(
         context,
-        counterKey({ count: '–', caption: starting ? 'verbinde' : snap.error.code === 'api_off' ? 'API aus' : 'App zu?', secondary: 'Inbox', bg: C.bg, fg: C.dim }),
+        counterKey({ count: '–', caption: starting ? t('connecting') : snap.error.code === 'api_off' ? t('apiOff') : t('appClosed'), secondary: t('inbox'), bg: C.bg, fg: C.dim }),
       );
     }
     const { waiting_input: waiting, busy } = snap.totals;
@@ -36,8 +37,8 @@ class InboxAction extends BaseAction {
       context,
       counterKey({
         count: String(waiting),
-        caption: 'wartet',
-        secondary: `${busy} arbeitet`,
+        caption: t('waiting'),
+        secondary: t('nWorking', { n: busy }),
         bg: waiting > 0 ? C.red : C.bg,
         fg: waiting > 0 ? C.fg : C.dim,
       }),

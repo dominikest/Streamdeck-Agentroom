@@ -36,7 +36,7 @@ function writeHelperFile() {
   const script = helperScript();
   // UTF-8 with BOM so Windows PowerShell 5.1 reads non-ASCII text correctly.
   fs.writeFileSync(file, '﻿' + script, 'utf8');
-  if (fs.readFileSync(file, 'utf8').replace(/^﻿/, '') !== script) throw new Error('Hilfsskript konnte nicht geschrieben werden');
+  if (fs.readFileSync(file, 'utf8').replace(/^﻿/, '') !== script) throw new Error('Could not write the helper script');
   return file;
 }
 const REQUEST_TIMEOUT_MS = 5000;
@@ -57,7 +57,7 @@ class InputHelper {
   start() {
     if (DRY_RUN) return;
     if (process.platform !== 'win32') {
-      this.ready = Promise.reject(new Error('Tastatursteuerung gibt es nur unter Windows.'));
+      this.ready = Promise.reject(new Error('Keyboard control is only available on Windows.'));
       this.ready.catch(() => {});
       return;
     }
@@ -107,10 +107,10 @@ class InputHelper {
         log.warn('input helper exited with code', code);
         for (const [, p] of this.pending) {
           clearTimeout(p.timer);
-          p.reject(new Error('Eingabe-Helfer beendet'));
+          p.reject(new Error('Input helper exited'));
         }
         this.pending.clear();
-        if (!isReady) reject(new Error(`Eingabe-Helfer startet nicht (Code ${code})`));
+        if (!isReady) reject(new Error(`Input helper did not start (code ${code})`));
         this.proc = null;
         if (!this.stopping && this.restarts < 5) {
           this.restarts++;
@@ -129,12 +129,12 @@ class InputHelper {
     }
     if (!this.ready) this.start();
     await this.ready;
-    if (!this.proc) throw new Error('Eingabe-Helfer nicht verfügbar');
+    if (!this.proc) throw new Error('Input helper not available');
     const id = String(this.nextId++);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`Zeitüberschreitung bei "${verb}"`));
+        reject(new Error(`Timeout on "${verb}"`));
       }, REQUEST_TIMEOUT_MS);
       this.pending.set(id, { resolve, reject, timer });
       this.proc.stdin.write(`${id} ${verb}${arg ? ' ' + arg : ''}\n`);
@@ -175,7 +175,7 @@ class InputHelper {
 
   async openLink(url) {
     if (!/^agentsroom:\/\/(agent|project|ticket)\/[A-Za-z0-9._:-]{1,200}$/.test(url)) {
-      throw new Error('Ungültiger AgentsRoom-Link');
+      throw new Error('Invalid AgentsRoom link');
     }
     await this.request('open', url);
   }

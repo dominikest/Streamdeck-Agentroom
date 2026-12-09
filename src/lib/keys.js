@@ -50,10 +50,16 @@ const NAMED = {
   period: 0xbe,
 };
 
+function chordError(message) {
+  const e = new Error(message);
+  e.code = 'bad_chord';
+  return e;
+}
+
 function parseChord(input) {
-  if (typeof input !== 'string') throw new Error('Tastenkürzel fehlt');
+  if (typeof input !== 'string') throw chordError('Shortcut missing');
   const raw = input.trim();
-  if (!raw) throw new Error('Tastenkürzel fehlt');
+  if (!raw) throw chordError('Shortcut missing');
   // "+" alone (or at the end, "Ctrl++") is the plus key.
   const parts = raw === '+' ? ['plus'] : raw.replace(/\+\+$/, '+plus').split('+').map((p) => p.trim()).filter(Boolean);
   const mods = [];
@@ -65,17 +71,17 @@ function parseChord(input) {
       if (!mods.includes(vk)) mods.push(vk);
       continue;
     }
-    if (key !== null) throw new Error(`Mehr als eine Haupttaste in "${raw}"`);
+    if (key !== null) throw chordError(`More than one main key in "${raw}"`);
     if (NAMED[p] !== undefined) key = NAMED[p];
     else if (/^[a-z]$/.test(p)) key = p.toUpperCase().charCodeAt(0);
     else if (/^[0-9]$/.test(p)) key = p.charCodeAt(0);
     else if (/^f([1-9]|1[0-9]|2[0-4])$/.test(p)) key = 0x6f + Number(p.slice(1));
     else if (/^num([0-9])$/.test(p)) key = 0x60 + Number(p.slice(3));
-    else throw new Error(`Unbekannte Taste "${part}"`);
+    else throw chordError(`Unknown key "${part}"`);
   }
   if (key === null) {
     // A chord made only of modifiers ("Ctrl") is allowed: the last one is the key.
-    if (mods.length === 0) throw new Error(`Keine Taste in "${raw}"`);
+    if (mods.length === 0) throw chordError(`No key in "${raw}"`);
     key = mods.pop();
   }
   return [...mods, key];

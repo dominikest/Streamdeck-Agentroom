@@ -2,6 +2,7 @@
 
 const log = require('../lib/log');
 const { actionKey, C } = require('../lib/render');
+const { t } = require('../lib/i18n');
 
 /**
  * Shared plumbing for every action: one instance per action type, many keys
@@ -148,12 +149,12 @@ class BaseAction {
 function shortError(err) {
   const code = err && err.code;
   const msg = (err && err.message) || String(err);
-  if (code === 'api_off') return 'API aus';
-  if (code === 'unreachable') return 'App zu?';
-  if (/window_not_found/.test(msg)) return 'App nicht offen';
-  if (/focus_refused/.test(msg)) return 'Fokus verweigert';
-  if (/Tastenkürzel|Taste/.test(msg)) return 'Kürzel prüfen';
-  return 'Fehler';
+  if (code === 'api_off') return t('apiOff');
+  if (code === 'unreachable') return t('appClosed');
+  if (code === 'bad_chord') return t('checkShortcut');
+  if (/window_not_found/.test(msg)) return t('appNotOpen');
+  if (/focus_refused/.test(msg)) return t('focusRefused');
+  return t('error');
 }
 
 module.exports = { BaseAction, shortError };

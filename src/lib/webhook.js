@@ -12,15 +12,15 @@ function validateWebhookUrl(url) {
   try {
     u = new URL(String(url || '').trim());
   } catch {
-    throw new Error('Webhook-URL ist ungültig');
+    throw new Error('Invalid webhook URL');
   }
-  if (u.protocol !== 'https:') throw new Error('Webhook-URL muss mit https:// beginnen');
+  if (u.protocol !== 'https:') throw new Error('Webhook URL must start with https://');
   return u.toString();
 }
 
 async function sendPrompt({ url, secret, title, text }) {
   const target = validateWebhookUrl(url);
-  if (!secret || typeof secret !== 'string') throw new Error('Signing secret fehlt');
+  if (!secret || typeof secret !== 'string') throw new Error('Signing secret missing');
   const body = JSON.stringify({ title: title || 'Stream Deck', body: String(text || ''), source: 'stream-deck', author: 'Stream Deck' });
   const ts = Math.floor(Date.now() / 1000).toString();
   const delivery = crypto.randomUUID();
@@ -38,7 +38,7 @@ async function sendPrompt({ url, secret, title, text }) {
   });
   const json = await res.json().catch(() => ({}));
   if (res.status === 202 || res.status === 200) return { status: json.status || 'ok' };
-  throw new Error(`Webhook antwortet ${res.status}${json && json.error ? ': ' + (json.error.message || json.error) : ''}`);
+  throw new Error(`Webhook answered ${res.status}${json && json.error ? ': ' + (json.error.message || json.error) : ''}`);
 }
 
 module.exports = { sendPrompt, validateWebhookUrl };

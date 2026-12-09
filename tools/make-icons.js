@@ -1,7 +1,7 @@
 'use strict';
 
 // Generates the static images of the manifest from the same icon set the
-// plugin draws at runtime (bin/lib/render.js), so both always match.
+// plugin draws at runtime (src/lib/render.js), so both always match.
 //   node tools/make-icons.js
 
 const fs = require('node:fs');
@@ -11,16 +11,16 @@ const { ICONS, actionKey } = require('../src/lib/render');
 const ROOT = path.join(__dirname, '..', 'io.github.dominikest.agentsroom-deck.sdPlugin', 'imgs');
 
 const ACTIONS = {
-  dictate: { icon: 'mic', label: 'Diktat' },
-  send: { icon: 'enter', label: 'Senden' },
-  approve: { icon: 'check', label: 'Ja' },
+  dictate: { icon: 'mic', label: 'Dictate' },
+  send: { icon: 'enter', label: 'Send' },
+  approve: { icon: 'check', label: 'Yes' },
   inbox: { icon: 'bell', label: 'Inbox' },
   agent: { icon: 'agent', label: 'Agent' },
-  project: { icon: 'folder', label: 'Projekt' },
+  project: { icon: 'folder', label: 'Project' },
   prompt: { icon: 'send', label: 'Prompt' },
   screenshot: { icon: 'capture', label: 'Screenshot' },
   voice: { icon: 'wave', label: 'Voice' },
-  hotkey: { icon: 'keyboard', label: 'Kürzel' },
+  hotkey: { icon: 'keyboard', label: 'Shortcut' },
 };
 
 // Action-list icon: white strokes on transparent, as Stream Deck asks for.

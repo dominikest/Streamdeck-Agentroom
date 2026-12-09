@@ -1,6 +1,6 @@
 'use strict';
 
-// Sends a saved prompt ("mach weiter", "führe die Tests aus", ...) to an agent.
+// Sends a saved prompt ("continue", "run the tests", ...) to an agent.
 //  - type    : types it into the focused agent (or the chosen one) and presses Enter.
 //  - webhook : signed call to a webhook trigger with the "Existing project agent"
 //              executor: the supported route, queued when the agent is busy.
@@ -10,6 +10,7 @@ const { actionKey, C } = require('../lib/render');
 const { sleep } = require('../lib/input');
 const { sendPrompt } = require('../lib/webhook');
 const log = require('../lib/log');
+const { t } = require('../lib/i18n');
 
 class PromptAction extends BaseAction {
   get uuid() {
@@ -27,7 +28,7 @@ class PromptAction extends BaseAction {
       agentName: '',
       webhookUrl: '',
       webhookSecret: '',
-      label: 'Prompt',
+      label: '',
     };
   }
 
@@ -38,7 +39,7 @@ class PromptAction extends BaseAction {
     const ready = s.text && (s.mode !== 'webhook' || (s.webhookUrl && s.webhookSecret));
     this.setImage(
       context,
-      actionKey({ iconName: 'send', label: s.label || 'Prompt', iconColor: ready ? C.accent : C.dim, fg: ready ? C.fg : C.dim }),
+      actionKey({ iconName: 'send', label: s.label || t('prompt'), iconColor: ready ? C.accent : C.dim, fg: ready ? C.fg : C.dim }),
     );
   }
 
@@ -47,7 +48,7 @@ class PromptAction extends BaseAction {
     const s = k.settings;
     if (!s.text) {
       this.sd.showAlert(ev.context);
-      return this.flash(ev.context, { label: 'Text fehlt' });
+      return this.flash(ev.context, { label: t('noText') });
     }
     try {
       if (s.mode === 'webhook') {
@@ -66,7 +67,7 @@ class PromptAction extends BaseAction {
           const a = agents.find((x) => x.id === s.agentId);
           if (a && a.status === 'waiting_input') {
             this.sd.showAlert(ev.context);
-            return this.flash(ev.context, { label: 'Agent wartet', iconName: 'bell', bg: C.redDark });
+            return this.flash(ev.context, { label: t('agentWaiting'), iconName: 'bell', bg: C.redDark });
           }
         }
         await this.input.openLink(`agentsroom://agent/${s.agentId}`);

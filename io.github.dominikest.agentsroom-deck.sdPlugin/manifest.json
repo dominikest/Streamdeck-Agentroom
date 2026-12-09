@@ -4,7 +4,7 @@
   "Name": "AgentsRoom Deck",
   "Version": "1.3.0.0",
   "Author": "dominikest",
-  "Description": "Steuert AgentsRoom vom Stream Deck: Diktat, Freigaben, wartende Agenten, Agent- und Projekt-Tasten, Prompts, Screenshot und Kürzel.",
+  "Description": "Control AgentsRoom from your Stream Deck: push-to-talk dictation, answer permission prompts, live agent and project status, saved prompts, screenshots and shortcuts.",
   "Category": "AgentsRoom Deck",
   "CategoryIcon": "imgs/category",
   "Icon": "imgs/plugin",
@@ -27,8 +27,8 @@
   "Actions": [
     {
       "UUID": "io.github.dominikest.agentsroom-deck.dictate",
-      "Name": "Diktat",
-      "Tooltip": "Diktiert in den fokussierten Agenten (gedrückt halten = sprechen).",
+      "Name": "Dictate",
+      "Tooltip": "Dictates into the focused agent (hold to talk).",
       "Icon": "imgs/actions/dictate/icon",
       "Controllers": [
         "Keypad"
@@ -43,8 +43,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.send",
-      "Name": "Senden",
-      "Tooltip": "Schickt den Entwurf des fokussierten Agenten ab (Enter), z. B. nach dem Diktat.",
+      "Name": "Send",
+      "Tooltip": "Sends the focused agent's draft (Enter), e.g. after dictation.",
       "Icon": "imgs/actions/send/icon",
       "Controllers": [
         "Keypad"
@@ -59,8 +59,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.approve",
-      "Name": "Freigabe beantworten",
-      "Tooltip": "Beantwortet die Rechte-Abfrage des am längsten wartenden Agenten (Ja / Immer / Nein).",
+      "Name": "Answer Permission",
+      "Tooltip": "Answers the permission prompt of the agent waiting longest (Yes / Always / No).",
       "Icon": "imgs/actions/approve/icon",
       "Controllers": [
         "Keypad"
@@ -75,8 +75,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.inbox",
-      "Name": "Wartende Agenten",
-      "Tooltip": "Zählt Agenten, die auf dich warten. Drücken springt zum ältesten.",
+      "Name": "Waiting Agents",
+      "Tooltip": "Counts the agents waiting for you. Press to jump to the oldest one.",
       "Icon": "imgs/actions/inbox/icon",
       "Controllers": [
         "Keypad"
@@ -92,7 +92,7 @@
     {
       "UUID": "io.github.dominikest.agentsroom-deck.agent",
       "Name": "Agent",
-      "Tooltip": "Live-Status eines Agenten. Drücken öffnet ihn, halten diktiert direkt an ihn.",
+      "Tooltip": "Live status of one agent. Press to open it, hold to dictate straight to it.",
       "Icon": "imgs/actions/agent/icon",
       "Controllers": [
         "Keypad"
@@ -107,8 +107,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.project",
-      "Name": "Projekt",
-      "Tooltip": "Zeigt, ob in einem Projekt Agenten arbeiten oder warten. Drücken wechselt dorthin.",
+      "Name": "Project",
+      "Tooltip": "Shows whether agents in a project are working or waiting. Press to switch to it.",
       "Icon": "imgs/actions/project/icon",
       "Controllers": [
         "Keypad"
@@ -123,8 +123,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.prompt",
-      "Name": "Prompt senden",
-      "Tooltip": "Schickt einen gespeicherten Text an einen Agenten (eintippen oder per Webhook).",
+      "Name": "Send Prompt",
+      "Tooltip": "Sends a saved text to an agent (typed in or through a webhook trigger).",
       "Icon": "imgs/actions/prompt/icon",
       "Controllers": [
         "Keypad"
@@ -139,8 +139,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.screenshot",
-      "Name": "Screenshot an Agent",
-      "Tooltip": "Bildschirmausschnitt aufnehmen und an den fokussierten Agenten hängen.",
+      "Name": "Screenshot to Agent",
+      "Tooltip": "Captures a screen region and attaches it to the focused agent.",
       "Icon": "imgs/actions/screenshot/icon",
       "Controllers": [
         "Keypad"
@@ -155,8 +155,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.voice",
-      "Name": "Voice Mode sprechen",
-      "Tooltip": "Push-to-Talk eines offenen Voice-Mode-Panels.",
+      "Name": "Voice Mode Talk",
+      "Tooltip": "Push-to-talk for an open Voice Mode panel.",
       "Icon": "imgs/actions/voice/icon",
       "Controllers": [
         "Keypad"
@@ -171,8 +171,8 @@
     },
     {
       "UUID": "io.github.dominikest.agentsroom-deck.hotkey",
-      "Name": "AgentsRoom-Kürzel",
-      "Tooltip": "Beliebiges AgentsRoom-Tastenkürzel: Suche, Open Space, Seitenleiste oder eigenes.",
+      "Name": "AgentsRoom Shortcut",
+      "Tooltip": "Any AgentsRoom shortcut: search, Open Space, sidebar or your own.",
       "Icon": "imgs/actions/hotkey/icon",
       "Controllers": [
         "Keypad"

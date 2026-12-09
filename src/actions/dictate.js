@@ -18,6 +18,7 @@ const { BaseAction } = require('./base');
 const { actionKey, C } = require('../lib/render');
 const { sleep } = require('../lib/input');
 const log = require('../lib/log');
+const { t } = require('../lib/i18n');
 
 // AgentsRoom tells a tap (start, keeps recording) from a hold (push-to-talk)
 // by how long the chord stays down. Holding at least this long makes every
@@ -37,7 +38,7 @@ class DictateAction extends BaseAction {
   }
 
   get defaults() {
-    return { mode: 'hold', sendMode: 'tap', autoSendDelay: 3, startShortcut: 'Ctrl+Shift+D', stopShortcut: 'Esc', label: 'Diktat' };
+    return { mode: 'hold', sendMode: 'tap', autoSendDelay: 3, startShortcut: 'Ctrl+Shift+D', stopShortcut: 'Esc', label: '' };
   }
 
   render(context) {
@@ -45,18 +46,18 @@ class DictateAction extends BaseAction {
     if (k.state.flashTimer) return;
     const armed = k.state.armed;
     if (armed && armed.kind === 'tap') {
-      return this.setImage(context, actionKey({ iconName: 'enter', label: 'Senden', bg: C.greenDark, iconColor: C.fg, border: C.green }));
+      return this.setImage(context, actionKey({ iconName: 'enter', label: t('send'), bg: C.greenDark, iconColor: C.fg, border: C.green }));
     }
     if (armed && armed.kind === 'auto') {
       const left = Math.max(0, Math.ceil((armed.at - Date.now()) / 1000));
-      return this.setImage(context, actionKey({ iconName: 'enter', label: `Senden\nin ${left} s`, bg: C.blueDark, iconColor: C.fg, border: C.blue }));
+      return this.setImage(context, actionKey({ iconName: 'enter', label: t('sendIn', { n: left }), bg: C.blueDark, iconColor: C.fg, border: C.blue }));
     }
     const live = k.state.holding || k.state.recording;
     this.setImage(
       context,
       actionKey({
         iconName: live ? 'micOn' : 'mic',
-        label: live ? (k.settings.mode === 'toggle' ? 'Stopp' : 'Aufnahme') : k.settings.label || 'Diktat',
+        label: live ? (k.settings.mode === 'toggle' ? t('stop') : t('recording')) : k.settings.label || t('dictate'),
         bg: live ? C.redDark : C.bg,
         iconColor: live ? C.fg : C.accent,
         border: live ? C.red : null,
@@ -116,7 +117,7 @@ class DictateAction extends BaseAction {
     const kind = k.state.armed.kind;
     this.disarm(context);
     if (kind === 'tap') return this.send(context);
-    this.flash(context, { iconName: 'cross', label: 'Nicht gesendet', bg: C.bg, ms: 1200 });
+    this.flash(context, { iconName: 'cross', label: t('notSent'), bg: C.bg, ms: 1200 });
   }
 
   // --- key events -------------------------------------------------------------

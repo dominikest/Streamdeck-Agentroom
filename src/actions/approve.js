@@ -12,12 +12,13 @@
 const { BaseAction } = require('./base');
 const { actionKey, C } = require('../lib/render');
 const { sleep } = require('../lib/input');
+const { t } = require('../lib/i18n');
 
 const ANSWERS = {
-  yes: { key: '1', label: 'Ja', icon: 'check' },
-  always: { key: '2', label: 'Immer ja', icon: 'checkAll' },
-  no: { key: 'Esc', label: 'Nein', icon: 'cross' },
-  enter: { key: 'Enter', label: 'Bestätigen', icon: 'check' },
+  yes: { key: '1', labelKey: 'yes', icon: 'check' },
+  always: { key: '2', labelKey: 'always', icon: 'checkAll' },
+  no: { key: 'Esc', labelKey: 'no', icon: 'cross' },
+  enter: { key: 'Enter', labelKey: 'confirm', icon: 'check' },
 };
 
 class ApproveAction extends BaseAction {
@@ -34,8 +35,9 @@ class ApproveAction extends BaseAction {
   }
 
   answer(s) {
-    if (s.answer === 'custom') return { key: s.customKey, label: s.label || s.customKey || 'Antwort', icon: 'keyboard' };
-    return ANSWERS[s.answer] || ANSWERS.yes;
+    if (s.answer === 'custom') return { key: s.customKey, label: s.label || s.customKey || t('answer'), icon: 'keyboard' };
+    const a = ANSWERS[s.answer] || ANSWERS.yes;
+    return { key: a.key, label: t(a.labelKey), icon: a.icon };
   }
 
   render(context) {
@@ -69,11 +71,11 @@ class ApproveAction extends BaseAction {
         const snap = await this.hub.snapshot();
         if (!snap.ok) {
           this.sd.showAlert(ev.context);
-          return this.flash(ev.context, { label: 'API aus', iconName: 'off' });
+          return this.flash(ev.context, { label: t('apiOff'), iconName: 'off' });
         }
         if (snap.totals.waiting_input === 0) {
           this.sd.showAlert(ev.context);
-          return this.flash(ev.context, { label: 'Keiner wartet', iconName: 'bell', bg: C.bg });
+          return this.flash(ev.context, { label: t('noneWaiting'), iconName: 'bell', bg: C.bg });
         }
       }
       await this.input.focusApp();

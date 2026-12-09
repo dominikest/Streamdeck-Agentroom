@@ -32,11 +32,11 @@ class LocalApi {
       raw = fs.readFileSync(DISCOVERY_FILE, 'utf8');
     } catch {
       this.conf = null;
-      throw new ApiError('api_off', 'Status-API aus (AgentsRoom > Einstellungen > Dev tools > Local status API)');
+      throw new ApiError('api_off', 'Local status API is off (AgentsRoom > Settings > Dev tools > Local status API)');
     }
     const conf = JSON.parse(raw);
     if (typeof conf.url !== 'string' || !/^http:\/\/127\.0\.0\.1:\d+$/.test(conf.url) || typeof conf.token !== 'string') {
-      throw new ApiError('bad_discovery', 'local-api.json hat ein unerwartetes Format');
+      throw new ApiError('bad_discovery', 'local-api.json has an unexpected format');
     }
     this.conf = conf;
     return conf;
@@ -53,7 +53,7 @@ class LocalApi {
     } catch (e) {
       this.conf = null;
       if (retry) return this.get(pathAndQuery, false);
-      throw new ApiError('unreachable', 'AgentsRoom antwortet nicht (App geschlossen?)');
+      throw new ApiError('unreachable', 'AgentsRoom does not answer (app closed?)');
     }
     if (res.status === 401 && retry) {
       this.conf = null;
@@ -88,7 +88,7 @@ class StatusHub extends EventEmitter {
     this.api = api;
     this.subscribers = new Map(); // context -> { projectId? , wantsAgents }
     this.timer = null;
-    this.last = { ok: false, error: { code: 'starting', message: 'Verbinde …' }, projects: [], agentsByProject: {}, totals: emptyTotals() };
+    this.last = { ok: false, error: { code: 'starting', message: 'Connecting …' }, projects: [], agentsByProject: {}, totals: emptyTotals() };
     this.inFlight = false;
   }
 

@@ -4,6 +4,7 @@
 // Zero dependencies: Node 24 (bundled with Stream Deck 7) + Windows PowerShell.
 
 const log = require('./lib/log');
+const i18n = require('./lib/i18n');
 const { StreamDeck } = require('./lib/streamdeck');
 const { InputHelper } = require('./lib/input');
 const { LocalApi, StatusHub } = require('./lib/agentsroom');
@@ -16,6 +17,7 @@ const { PromptAction } = require('./actions/prompt');
 const { ScreenshotAction, VoiceAction, HotkeyAction, SendAction } = require('./actions/shortcut');
 
 const sd = new StreamDeck();
+i18n.setLanguage(i18n.languageFromInfo(sd.args.info));
 const input = new InputHelper();
 const api = new LocalApi();
 const hub = new StatusHub(api);
@@ -68,6 +70,6 @@ process.on('SIGTERM', () => {
 process.on('uncaughtException', (e) => log.error('uncaught', e));
 process.on('unhandledRejection', (e) => log.error('unhandled rejection', e));
 
-log.info(`starting, node ${process.version}, pid ${process.pid}`);
+log.info(`starting, node ${process.version}, pid ${process.pid}, language ${i18n.getLanguage()}`);
 input.start();
 sd.connect();

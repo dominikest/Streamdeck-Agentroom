@@ -8,6 +8,7 @@ const { BaseAction } = require('./base');
 const { statusKey, actionKey, agentStatusStyle, C } = require('../lib/render');
 const { sleep } = require('../lib/input');
 const log = require('../lib/log');
+const { t } = require('../lib/i18n');
 
 const HOLD_THRESHOLD_MS = 450;
 const MIN_HOLD_MS = 800;
@@ -37,20 +38,20 @@ class AgentAction extends BaseAction {
     if (k.state.flashTimer) return;
     const s = k.settings;
     if (!s.agentId) {
-      return this.setImage(context, actionKey({ iconName: 'agent', label: 'Agent wählen', iconColor: C.dim, fg: C.dim }));
+      return this.setImage(context, actionKey({ iconName: 'agent', label: t('pickAgent'), iconColor: C.dim, fg: C.dim }));
     }
-    const name = s.label || s.agentName || 'Agent';
+    const name = s.label || s.agentName || t('agent');
     if (k.state.holding) {
       return this.setImage(context, actionKey({ iconName: 'micOn', label: name, bg: C.redDark, iconColor: C.fg, border: C.red }));
     }
     const snap = this.hub.last;
     if (!snap.ok) {
-      return this.setImage(context, statusKey({ name, status: snap.error && snap.error.code === 'api_off' ? 'API aus' : '…', bg: C.bg, band: C.grey }));
+      return this.setImage(context, statusKey({ name, status: snap.error && snap.error.code === 'api_off' ? t('apiOff') : '…', bg: C.bg, band: C.grey }));
     }
     const agent = this.findAgent(s);
     const st = agentStatusStyle(agent ? agent.status : 'offline');
     const status = agent && agent.machine && agent.local === false ? `${st.label} ↗` : st.label;
-    this.setImage(context, statusKey({ name, status: agent ? status : 'nicht da', bg: st.bg, band: st.band }));
+    this.setImage(context, statusKey({ name, status: agent ? status : t('notFound'), bg: st.bg, band: st.band }));
   }
 
   async onKeyDown(ev) {

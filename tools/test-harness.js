@@ -18,6 +18,12 @@ const PLUGIN = path.join(__dirname, '..', 'io.github.dominikest.agentsroom-deck.
 const P = 'io.github.dominikest.agentsroom-deck.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Key texts the assertions look for, per Stream Deck language.
+const L = {
+  en: { waiting: 'WAITING', working: 'working', projectWaiting: '1 waiting', yes: 'Yes', apiOff: 'API off', send: 'Send', dictate: 'Dictate', notSent: 'Not sent' },
+  de: { waiting: 'WARTET', working: 'arbeitet', projectWaiting: '1 wartet', yes: 'Ja', apiOff: 'API aus', send: 'Senden', dictate: 'Diktat', notSent: 'Nicht gesendet' },
+};
+
 // --- minimal WebSocket server (enough for one local client) ----------------
 function wsServer() {
   const server = http.createServer();
@@ -115,7 +121,8 @@ function decodeImage(img) {
   return Buffer.from(img.split(',')[1], 'base64').toString('utf8');
 }
 
-async function run({ apiOn }) {
+async function run({ apiOn, lang = 'en' }) {
+  const l = L[lang];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ardeck-'));
   const home = path.join(tmp, 'home');
   fs.mkdirSync(path.join(home, '.agentsroom'), { recursive: true });
@@ -127,7 +134,7 @@ async function run({ apiOn }) {
   }
   const { state: sd, port } = await wsServer();
   const logDir = path.join(tmp, 'logs');
-  const child = spawn(process.execPath, [PLUGIN, '-port', String(port), '-pluginUUID', 'io.github.dominikest.agentsroom-deck', '-registerEvent', 'registerPlugin', '-info', '{}'], {
+  const child = spawn(process.execPath, [PLUGIN, '-port', String(port), '-pluginUUID', 'io.github.dominikest.agentsroom-deck', '-registerEvent', 'registerPlugin', '-info', JSON.stringify({ application: { language: lang } })], {
     env: { ...process.env, USERPROFILE: home, HOME: home, AGENTSROOM_DECK_DRYRUN: '1', AGENTSROOM_DECK_LOG_DIR: logDir },
     stdio: 'inherit',
   });
@@ -164,14 +171,14 @@ async function run({ apiOn }) {
   if (apiOn) {
     assert.match(lastImage('c-inbox'), />1</, 'inbox shows 1 waiting');
     assert.match(lastImage('c-inbox'), /rgb\(214,52,52\)/, 'inbox is red');
-    assert.match(lastImage('c-agent'), /WARTET/, 'agent shows waiting');
+    assert.match(lastImage('c-agent'), new RegExp(l.waiting), 'agent shows waiting');
     assert.match(lastImage('c-agent'), />#42<\/text>/, 'agent name with "#" survives (base64 URI)');
-    assert.match(lastImage('c-agent2'), /arbeitet ↗/, 'remote agent marked');
-    assert.match(lastImage('c-project'), /1 wartet/, 'project waiting');
-    assert.match(lastImage('c-approve'), /Ja \(1\)/, 'approve shows count');
+    assert.match(lastImage('c-agent2'), new RegExp(l.working + ' ↗'), 'remote agent marked');
+    assert.match(lastImage('c-project'), new RegExp(l.projectWaiting), 'project waiting');
+    assert.ok(lastImage('c-approve').includes('>' + l.yes + ' (1)<'), 'approve shows count');
   } else {
-    assert.match(lastImage('c-inbox'), /API aus/, 'inbox shows api off');
-    assert.match(lastImage('c-agent'), /API aus/, 'agent shows api off');
+    assert.match(lastImage('c-inbox'), new RegExp(l.apiOff), 'inbox shows api off');
+    assert.match(lastImage('c-agent'), new RegExp(l.apiOff), 'agent shows api off');
   }
 
   // Approve.
@@ -201,7 +208,7 @@ async function run({ apiOn }) {
   assert.ok(held >= 790, `held ${held} ms`);
   results.dictateHeldMs = held;
   assert.ok(Date.now() - t0 < 3000);
-  assert.doesNotMatch(lastImage('c-dictate'), />Senden</, 'accidental tap does not arm sending');
+  assert.doesNotMatch(lastImage('c-dictate'), new RegExp('>' + l.send + '<'), 'accidental tap does not arm sending');
 
   // Real take (1.2 s) arms "Senden"; a short tap then sends Enter.
   mark = dry().length;
@@ -209,7 +216,7 @@ async function run({ apiOn }) {
   await sleep(1200);
   key('dictate', 'c-dictate', 'keyUp');
   await sleep(200);
-  assert.match(lastImage('c-dictate'), />Senden</, 'armed after a real take');
+  assert.match(lastImage('c-dictate'), new RegExp('>' + l.send + '<'), 'armed after a real take');
   const okBefore = eventsFor('c-dictate', 'showOk').length;
   key('dictate', 'c-dictate', 'keyDown');
   await sleep(60);
@@ -218,7 +225,7 @@ async function run({ apiOn }) {
   results.dictateSend = dry().slice(mark);
   assert.deepEqual(results.dictateSend, ['focus AgentsRoom', 'down 17,16,68', 'up 68,16,17', 'focus AgentsRoom', 'tap 13']);
   assert.equal(eventsFor('c-dictate', 'showOk').length, okBefore + 1, 'send confirmed');
-  assert.doesNotMatch(lastImage('c-dictate'), />Senden</, 'disarmed after sending');
+  assert.doesNotMatch(lastImage('c-dictate'), new RegExp('>' + l.send + '<'), 'disarmed after sending');
 
   // Armed key held again = dictate more, no Enter.
   key('dictate', 'c-dictate', 'keyDown');
@@ -231,7 +238,7 @@ async function run({ apiOn }) {
   key('dictate', 'c-dictate', 'keyUp');
   await sleep(200);
   assert.deepEqual(dry().slice(mark), ['focus AgentsRoom', 'down 17,16,68', 'up 68,16,17'], 'hold on armed key dictates more');
-  assert.match(lastImage('c-dictate'), />Senden</, 're-armed after the second take');
+  assert.match(lastImage('c-dictate'), new RegExp('>' + l.send + '<'), 're-armed after the second take');
 
   // Auto mode: Enter after the delay, without touching the key.
   sd.send({ action: P + 'dictate', event: 'didReceiveSettings', context: 'c-dictate', device: 'd', payload: { settings: { sendMode: 'auto', autoSendDelay: '1' } } });
@@ -241,7 +248,7 @@ async function run({ apiOn }) {
   await sleep(1200);
   key('dictate', 'c-dictate', 'keyUp');
   await sleep(250);
-  assert.match(lastImage('c-dictate'), />Senden<\/text>.*>in 1 s</, 'countdown shown');
+  assert.match(lastImage('c-dictate'), new RegExp('>' + l.send + '</text>.*>in 1 s<'), 'countdown shown');
   fs.mkdirSync(path.join(__dirname, '..', 'test-output'), { recursive: true });
   fs.writeFileSync(path.join(__dirname, '..', 'test-output', 'dictate-countdown.svg'), lastImage('c-dictate'));
   await sleep(1100);
@@ -258,7 +265,7 @@ async function run({ apiOn }) {
   key('dictate', 'c-dictate', 'keyUp');
   await sleep(1300);
   assert.deepEqual(dry().slice(mark), ['focus AgentsRoom', 'down 17,16,68', 'up 68,16,17'], 'auto send cancelled');
-  assert.match(lastImage('c-dictate'), /Nicht gesendet|Diktat/, 'cancel feedback');
+  assert.match(lastImage('c-dictate'), new RegExp(l.notSent + '|' + l.dictate), 'cancel feedback');
   sd.send({ action: P + 'dictate', event: 'didReceiveSettings', context: 'c-dictate', device: 'd', payload: { settings: {} } });
   await sleep(100);
 
@@ -332,7 +339,7 @@ async function run({ apiOn }) {
   assert.deepEqual(dry().slice(mark), ['focus AgentsRoom', 'down 17,16,68', 'up 68,16,17']);
 
   // Save a few rendered keys for a visual check.
-  const out = path.join(__dirname, '..', 'test-output', apiOn ? 'api-on' : 'api-off');
+  const out = path.join(__dirname, '..', 'test-output', (apiOn ? 'api-on' : 'api-off') + (lang === 'en' ? '' : '-' + lang));
   fs.mkdirSync(out, { recursive: true });
   for (const ctx of ['c-inbox', 'c-approve', 'c-agent', 'c-agent2', 'c-project', 'c-shot', 'c-prompt', 'c-voice']) {
     fs.writeFileSync(path.join(out, ctx + '.svg'), lastImage(ctx));
@@ -349,6 +356,8 @@ async function run({ apiOn }) {
   console.log('API on: OK', JSON.stringify(on));
   const off = await run({ apiOn: false });
   console.log('API off: OK', JSON.stringify(off));
+  const de = await run({ apiOn: true, lang: 'de' });
+  console.log('API on, German: OK', JSON.stringify(de));
   console.log('ALL TESTS PASSED');
 })().catch((e) => {
   console.error('TEST FAILED:', e);
